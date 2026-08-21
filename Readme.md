@@ -4,18 +4,18 @@
 
 ## **📋 Spis Treści**
 
-* [1\. Opis Projektu i Problem](#bookmark=id.vj44hgaft8kj)  
-* [2\. Wymagania Sprzętowe i Systemowe](#bookmark=id.z0i4askqbx7e)  
-* [3\. Wymagane Pakiety i Przygotowanie Środowiska](#bookmark=id.rz5sdpmv7ncw)  
-* [4\. Struktura Katalogu Projektu](#bookmark=id.8niddbumw1l)  
-* [5\. Pobranie Źródeł Jądra Linux](#bookmark=id.7ktej7xus1eu)  
-* [6\. Konfiguracja Skryptu i Łaty](#bookmark=id.f8ux2s8koqb0)  
+* [1. Opis Projektu i Problem](#bookmark=id.vj44hgaft8kj)  
+* [2. Wymagania Sprzętowe i Systemowe](#bookmark=id.z0i4askqbx7e)  
+* [3. Wymagane Pakiety i Przygotowanie Środowiska](#bookmark=id.rz5sdpmv7ncw)  
+* [4. Struktura Katalogu Projektu](#bookmark=id.8niddbumw1l)  
+* [5. Pobranie Źródeł Jądra Linux](#bookmark=id.7ktej7xus1eu)  
+* [6. Konfiguracja Skryptu i Łaty](#bookmark=id.f8ux2s8koqb0)  
   * [Łata C (custom\_amdgpu\_fixes.patch)](#bookmark=id.dcak9ao0wew1)  
   * [Skrypt Kompilacji (build\_kernel.sh)](#bookmark=id.mhbpbxrsxp2)  
-* [7\. Procedura Wykonania i Kompilacja](#bookmark=id.csoarloyxbq0)  
-* [8\. Instalacja i Aktywacja Nowego Jądra](#bookmark=id.hiyf417p09ew)
+* [7. Procedura Wykonania i Kompilacja](#bookmark=id.csoarloyxbq0)  
+* [8. Instalacja i Aktywacja Nowego Jądra](#bookmark=id.hiyf417p09ew)
 
-## **1\. Opis Projektu i Problem**
+## **1. Opis Projektu i Problem**
 
 Projekt zawiera kompletny skrypt automatyzujący pobieranie, konfigurację, nakładanie łatek C oraz kompilację jądra Linux do postaci natywnych pakietów Debian/Ubuntu (.deb).
 
@@ -30,254 +30,240 @@ Projekt zawiera kompletny skrypt automatyzujący pobieranie, konfigurację, nak�
 4. **Niski latency i sprawne zarządzanie pamięcią:**  
    Włączona pełna preempcja (CONFIG\_PREEMPT) oraz nowatorski mechanizm zarządzania pamięcią MGLRU (CONFIG\_LRU\_GEN).
 
-## **2\. Wymagania Sprzętowe i Systemowe**
+## **2. Wymagania Sprzętowe i Systemowe**
 
 | Komponent | Wymagania / Rekomendacja |
 | :---- | :---- |
-| **Procesor (CPU)** | AMD Ryzen serii 7000 / 9000 (architektura Zen 4 / Zen 5\) |
-| **Karta Graficzna (GPU)** | AMD Radeon serii RX 6000 / 7000 (architektura RDNA 2 / RDNA 3\) |
+| **Procesor (CPU)** | AMD Ryzen serii 7000 / 9000 (architektura Zen 4 / Zen 5) |
+| **Karta Graficzna (GPU)** | AMD Radeon serii RX 6000 / 7000 (architektura RDNA 2 / RDNA 3) |
 | **System Operacyjny** | Linux Mint 22.x / Ubuntu 24.04 LTS / Debian 12 (pochodne .deb) |
 | **Dysk** | Minimum 35–50 GB wolnego miejsca (zalecany dysk NVMe) |
 
-## **3\. Wymagane Pakiety i Przygotowanie Środowiska**
+## **3. Wymagane Pakiety i Przygotowanie Środowiska**
 
 Przed przystąpieniem do kompilacji należy zainstalować wymagane narzędzia budowania i zależności jądra.
 
- \`\`\`bash
+ ```bash
 
 sudo apt update  
-sudo apt install \-y build-essential libncurses-dev bison flex libssl-dev libelf-dev  
-\`\`\`
+sudo apt install -y build-essential libncurses-dev bison flex libssl-dev libelf-dev  
+```
 
-## **4\. Struktura Katalogu Projektu**
+## **4. Struktura Katalogu Projektu**
 
 Repozytorium Git z poprawkami powinno znajdować się w katalogu Poprawka, zlokalizowanym obok wybranego katalogu roboczego z kodem źródłowym Linuksa:
 
- \`\`\`markdown
+ ```markdown
 
 WłasneJądroLinuksa/  
 ├── Poprawka/  
-│   ├── build\_kernel.sh          \# Skrypt automatyzujący kompilację  
-│   └── custom\_amdgpu\_fixes.patch \# Łata C dla sterownika amdgpu  
-└── linux-custom/                 \# Oficjalne źródła Linux Kernel (Git)  
-\`\`\`
+│   ├── build\_kernel.sh          # Skrypt automatyzujący kompilację  
+│   └── custom\_amdgpu\_fixes.patch # Łata C dla sterownika amdgpu  
+└── linux-custom/                 # Oficjalne źródła Linux Kernel (Git)  
+```
 
-## **5\. Pobranie Źródeł Jądra Linux**
+## **5. Pobranie Źródeł Jądra Linux**
 
 Przejdź do głównego folderu projektowego i sklonuj oficjalne repozytorium stabilnego jądra Linux jako katalog linux-custom:
 
- \`\`\`bash
+ ```bash
 
-\# Przejdź do katalogu nadrzędnego  
+# Przejdź do katalogu nadrzędnego  
 cd /path/to/WłasneJądroLinuksa
 
-\# Sklonuj oficjalne drzewo źródeł Linuksa  
+# Sklonuj oficjalne drzewo źródeł Linuksa  
 git clone https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git linux-custom
 
-\# Wejdź do katalogu repozytorium i pobierz wszystkie tagi  
+# Wejdź do katalogu repozytorium i pobierz wszystkie tagi  
 cd linux-custom  
-git fetch \--tags origin
+git fetch --tags origin
 
-\`\`\`
+```
 
-## **6\. Konfiguracja Skryptu i Łaty**
+## **6. Konfiguracja Skryptu i Łaty**
 
 ### **Struktura pliku custom\_amdgpu\_fixes.patch**
 
-Zapisz poniższy kod jako Poprawka/custom\_amdgpu\_fixes.patch:
+Zapisz poniższy kod jako Poprawka/custom_amdgpu_fixes.patch:
 
- \`\`\`bash
-
-\--- a/drivers/gpu/drm/amd/amdgpu/amdgpu\_drv.c  
-\+++ b/drivers/gpu/drm/amd/amdgpu/amdgpu\_drv.c  
-@@ \-100,2 \+100,2 @@  
-\-uint amdgpu\_pp\_feature\_mask \= 0xfff7bfff;  
-\-int amdgpu\_mes;  
-\+uint amdgpu\_pp\_feature\_mask \= 0xffffffff;  
-\+int amdgpu\_mes \= 1;  
-@@ \-3000,6 \+3000,12 @@ static void amdgpu\_pci\_shutdown(struct pci\_dev \*pdev)  
-\+  
- 	if (amdgpu\_ras\_intr\_triggered())  
+ ```bash
+--- a/drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c
++++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c
+@@ -100,2 +100,2 @@
+-uint amdgpu_pp_feature_mask = 0xfff7bfff;
+-int amdgpu_mes;
++uint amdgpu_pp_feature_mask = 0xffffffff;
++int amdgpu_mes = 1;
+@@ -3000,6 +3000,12 @@ static void amdgpu_pci_shutdown(struct pci_dev *pdev)
+ 	if (amdgpu_ras_intr_triggered())
  		return;
 
- 	/\* Jeśli system po prostu wyłącza zasilanie, pomijamy pełny suspend GPU,  
- 	 \* który zawiesza magistralę PCIe na platformach AM5 \*/  
- 	if (system\_state \== SYSTEM\_POWER\_OFF) {  
- 		pci\_clear\_master(pdev);  
-\+		return;  
++	/* Jeśli system po prostu wyłącza zasilanie, pomijamy pełny suspend GPU,
++	 * który zawiesza magistralę PCIe na platformach AM5 */
++	if (system_state == SYSTEM_POWER_OFF) {
++		pci_clear_master(pdev);
++		return;
++	}
+
+ 	/* device maybe not resumed here, return immediately in this case */
+ 	if (adev->in_s4 && adev->in_suspend)
+--- a/drivers/gpu/drm/amd/amdgpu/amdgpu_amdkfd_gfx_v11.c
++++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_amdkfd_gfx_v11.c
+@@ -280,7 +280,8 @@ static int hqd_destroy_v11(struct amdgpu_device *adev,
+ 			release_queue(adev);
+ 			return -ETIME;
+ 		}
+-		usleep_range(500, 1000);
++		cond_resched();
++		cpu_relax();
  	}
 
- 	/\* device maybe not resumed here, return immediately in this case \*/  
- 	if (adev-\>in\_s4 && adev-\>in\_suspend)
+ 	return 0;
+```
 
-\--- a/drivers/gpu/drm/amd/amdgpu/amdgpu\_amdkfd\_gfx\_v11.c  
-\+++ b/drivers/gpu/drm/amd/amdgpu/amdgpu\_amdkfd\_gfx\_v11.c  
-@@ \-280,7 \+280,8 @@ static int hqd\_destroy\_v11(struct amdgpu\_device \*adev,  
- 	release\_queue(adev);  
-\+	return 0;  
- 	return \-ETIME;  
- }
+### **Zawartość pliku build_kernel.sh**
 
- 	usleep\_range(500, 1000);  
- 	cond\_resched();  
- 	cpu\_relax();  
-\`\`\`
+Zapisz poniższy skrypt w pliku Poprawka/build_kernel.sh:
 
-### **Zawartość pliku build\_kernel.sh**
+ ```bash
+#!/bin/bash
+set -e
 
-Zapisz poniższy skrypt w pliku Poprawka/build\_kernel.sh:
+PATCH_FILE="../Poprawka/custom_amdgpu_fixes.patch"
+SRC_DIR="/media/aitwarcl/dc0165d8-498a-4c1c-9603-929ea062afc6/WłasneJądroLinuksa/linux-custom"
 
- \`\`\`bash
+cd "$SRC_DIR"
 
-\#\!/bin/bash  
-set \-e
+echo "=== 1. Aktualizacja bazy tagów Git ==="
+git reset --hard HEAD
+git clean -fd
+git fetch --tags origin
+# Czy nie powinno być tu pull?
 
-PATCH\_FILE="../Poprawka/custom\_amdgpu\_fixes.patch"  
-SRC\_DIR="/media/aitwarcl/dc0165d8-498a-4c1c-9603-929ea062afc6/WłasneJądroLinuksa/linux-custom"
+echo "=== Pobieranie dostępnych wersji z serii 7.x ==="
+# Wyciągamy ostatnie 15 stabilnych wydań v7.* (omijając rc/beta)
+mapfile -t TAGS < <(git tag -l 'v7.*' | grep -v -E '(rc|beta|alpha)' | sort -V | tail -n 15)
 
-\# Sprawdzenie istnienia katalogu źródłowego  
-if \[ \! \-d "$SRC\_DIR" \]; then  
-    echo "BŁĄD: Katalog źródeł $SRC\_DIR nie istnieje\!"  
-    exit 1  
+if [ ${#TAGS[@]} -eq 0 ]; then
+    echo "BŁĄD: Nie znaleziono pasujących tagów v7.* w repozytorium!"
+    exit 1
 fi
 
-cd "$SRC\_DIR"
+echo "Dostępne wersje jąder:"
+for i in "${!TAGS[@]}"; do
+    printf " [%2d] %s\n" "$((i+1))" "${TAGS[$i]}"
+done
 
-echo "=== 1\. Aktualizacja bazy tagów Git \==="  
-git reset \--hard HEAD  
-git clean \-fd  
-git fetch \--tags origin
-
-echo "=== Pobieranie dostępnych wersji z serii 7.x \==="  
-mapfile \-t TAGS \< \<(git tag \-l 'v7.\*' | grep \-v \-E '(rc|beta|alpha)' | sort \-V | tail \-n 15\)
-
-if \[ ${\#TAGS\[@\]} \-eq 0 \]; then  
-    echo "BŁĄD: Nie znaleziono pasujących tagów v7.\* w repozytorium\!"  
-    exit 1  
-fi
-
-echo "Dostępne wersje jąder:"  
-for i in "${\!TAGS\[@\]}"; do  
-    printf " \[%2d\] %s\\n" "$((i+1))" "${TAGS\[$i\]}"  
-done  
 echo ""
+read -p "Wybierz numer wersji do skompilowania [1-${#TAGS[@]}]: " CHOICE
 
-read \-p "Wybierz numer wersji do skompilowania \[1-${\#TAGS\[@\]}\]: " CHOICE
-
-if \[\[ \! "$CHOICE" \=\~ ^\[0-9\]+$ \]\] || \[ "$CHOICE" \-lt 1 \] || \[ "$CHOICE" \-gt "${\#TAGS\[@\]}" \]; then  
-    echo "BŁĄD: Nieprawidłowy wybór\!"  
-    exit 1  
+if [[ ! "$CHOICE" =~ ^[0-9]+$ ]] || [ "$CHOICE" -lt 1 ] || [ "$CHOICE" -gt "${#TAGS[@]}" ]; then
+    echo "BŁĄD: Nieprawidłowy wybór!"
+    exit 1
 fi
 
-TAG\_VER="${TAGS\[$((CHOICE-1))\]}"  
-echo "Wybrano wersję: $TAG\_VER"  
-echo "Przełączanie drzewa kodu na $TAG\_VER..."  
-git checkout "$TAG\_VER"
+TAG_VER="${TAGS[$((CHOICE-1))]}"
+echo "Wybrano wersję: $TAG_VER"
 
-echo "=== 2\. Nałożenie łaty C na kod amdgpu \==="  
-if \[ \! \-f "$PATCH\_FILE" \]; then  
-    echo "BŁĄD: Plik łaty $PATCH\_FILE nie istnieje\!"  
-    exit 1  
+echo "Przełączanie drzewa kodu na $TAG_VER..."
+git checkout "$TAG_VER"
+
+echo "=== 2. Nałożenie łaty C na kod amdgpu ==="
+if [ ! -f "$PATCH_FILE" ]; then
+    echo "BŁĄD: Plik łaty $PATCH_FILE nie istnieje!"
+    exit 1
 fi
 
-if git apply \--check \-p1 "$PATCH\_FILE" 2\>/dev/null; then  
-    git apply \-p1 "$PATCH\_FILE"  
-    echo "Łata została pomyślnie nałożona."  
-else  
-    echo "BŁĄD: Łata nie mogła zostać nałożona na wersję $TAG\_VER\!"  
-    echo "Kod w tej wersji może różnić się strukturą. Anulowanie kompilacji."  
-    exit 1  
+if git apply --check -p1 "$PATCH_FILE" 2>/dev/null; then
+    git apply -p1 "$PATCH_FILE"
+    echo "Łata została pomyślnie nałożona."
+else
+    echo "BŁĄD: Łata nie mogła zostać nałożona na wersję $TAG_VER!"
+    echo "Kod w tej wersji może różnić się strukturą. Anulowanie kompilacji."
+    exit 1
 fi
 
-echo "=== 3\. Konfiguracja flag (.config) \==="  
-\# Pobranie bazowej konfiguracji z aktualnie uruchomionego systemu (jeśli brak .config)  
-if \[ \! \-f .config \]; then  
-    if \[ \-f /boot/config-$(uname \-r) \]; then  
-        cp /boot/config-$(uname \-r) .config  
-    else  
-        make defconfig  
-    fi  
-fi  
-\# Architektura procesora Zen 4  
-./scripts/config \--file .config \--disable CONFIG\_GENERIC\_CPU  
-./scripts/config \--file .config \--enable CONFIG\_MZEN4
+echo "=== 3. Konfiguracja flag (.config) ==="
+# Architektura procesora Zen4
+./scripts/config --file .config --disable CONFIG_GENERIC_CPU
+./scripts/config --file .config --enable CONFIG_MZEN4
 
-\# Preempcja i wywłaszczanie  
-./scripts/config \--file .config \--enable CONFIG\_PREEMPT\_BUILD  
-./scripts/config \--file .config \--enable CONFIG\_PREEMPT
+# Preempcja i wywłaszczanie
+./scripts/config --file .config --enable CONFIG_PREEMPT_BUILD
+./scripts/config --file .config --enable CONFIG_PREEMPT
 
-\# Zegary 300Hz (idealny kompromis multimedia/gry/pobór prądu)  
-./scripts/config \--file .config \--disable CONFIG\_HZ\_1000  
-./scripts/config \--file .config \--disable CONFIG\_HZ\_500  
-./scripts/config \--file .config \--disable CONFIG\_HZ\_250  
-./scripts/config \--file .config \--enable CONFIG\_HZ\_300  
-./scripts/config \--file .config \--set-val CONFIG\_HZ 300
+# Zegary 1000Hz - bazowo 250, aktualnie 1000, kompromis na 500? Ok idziemy w 300
+./scripts/config --file .config --disable CONFIG_HZ_1000
+./scripts/config --file .config --disable CONFIG_HZ_500
+./scripts/config --file .config --disable CONFIG_HZ_250
+./scripts/config --file .config --enable CONFIG_HZ_300
+./scripts/config --file .config --set-val CONFIG_HZ 300
 
-\# MGLRU  
-./scripts/config \--file .config \--enable CONFIG\_LRU\_GEN  
-./scripts/config \--file .config \--enable CONFIG\_LRU\_GEN\_ENABLED  
-./scripts/config \--file .config \--enable CONFIG\_LRU\_GEN\_WALKS\_MMU
+# MGLRU
+./scripts/config --file .config --enable CONFIG_LRU_GEN
+./scripts/config --file .config --enable CONFIG_LRU_GEN_ENABLED
+./scripts/config --file .config --enable CONFIG_LRU_GEN_WALKS_MMU
 
-\# Wyłączenie kluczy szyfrujących (dla czystej kompilacji)  
-./scripts/config \--file .config \--disable CONFIG\_SYSTEM\_TRUSTED\_KEYS  
-./scripts/config \--file .config \--disable CONFIG\_SYSTEM\_REVOCATION\_KEYS
+# Wyłączenie kluczy szyfrujących (dla czystej kompilacji)
+./scripts/config --file .config --disable CONFIG_SYSTEM_TRUSTED_KEYS
+./scripts/config --file .config --disable CONFIG_SYSTEM_REVOCATION_KEYS
 
-\# Odświeżenie drzewa konfiguracji  
+# Odświeżenie drzewa konfiguracji
 make olddefconfig
 
-echo "=== 4\. Start kompilacji (bez paczki-dbg) \==="  
-INSTALL\_MOD\_STRIP=1 make \-j$(nproc) bindeb-pkg LOCALVERSION=-dirty DEBUG\_INFO=n
+echo "=== 4. Start kompilacji (bez paczki -dbg) ==="
+INSTALL_MOD_STRIP=1 make -j$(nproc) bindeb-pkg LOCALVERSION=-dirty DEBUG_INFO=n
 
-echo "=== SUKCES\! Pakiety dla $TAG\_VER gotowe w katalogu nadrzędnym \==="  
-\`\`\`
+echo "=== SUKCES! Pakiety dla $TAG_VER gotowe w katalogu nadrzędnym ==="
+```
 
-## **7\. Procedura Wykonania i Kompilacja**
+## **7. Procedura Wykonania i Kompilacja**
 
 Zapewnij prawa do wykonywania skryptu i uruchom go:
 
- \`\`\`bash
+ ```bash
 
-chmod \+x Poprawka/build\_kernel.sh  
-./Poprawka/build\_kernel.sh  
-\`\`\`
+chmod +x Poprawka/build_kernel.sh  
+./Poprawka/build_kernel.sh  
+```
 
 Skrypt automatycznie:
 
 1. Wyczyści drzewo robocze Git.  
-2. Pobierze najnowsze wersje tagów z serii v7.\*.  
+2. Pobierze najnowsze wersje tagów z serii v7.*.  
 3. Wyświetli interaktywne menu wyboru wersji.  
 4. Nałoży łatę C dla sterownika amdgpu.  
-5. Ustawi optymalne flagi dla procesora AMD Zen 4\.  
-6. Wygeneruje gotowe paczki instalacyjne .deb w katalogu nadrzędnym (WłasneJądroLinuksa/).
+5. Ustawi optymalne flagi dla procesora AMD Zen 4.  
+6. Wygeneruje gotowe paczki instalacyjne .deb w katalogu nadrzędnym (WłasneJądroLinuksa).
 
-## **8\. Instalacja i Aktywacja Nowego Jądra**
+## **8. Instalacja i Aktywacja Nowego Jądra**
 
-Po zakończeniu kompilacji w katalogu głównym projektu powstaną pliki pakietów debianowych. Zainstaluj nowe nagłówki i obraz jądra za pomocą menedżera dpkg:
+Po zakończeniu kompilacji w katalogu głównym projektu powstaną pliki pakietów debianowych. Zainstaluj nowe nagłówki i obraz jądra za pomocą menedżera dpkg (Uwaga - pierwszy cd nalezy podać ścieżkę do plików kompilacji kernela):
 
- \`\`\`bash
+ ```bash
 
 cd /path/to/WłasneJądroLinuksa/
 
-\# Instalacja wygenerowanych pakietów (dla przykładu wersja 7.1.8)  
-sudo dpkg \-i linux-headers-7.1.8-dirty\_7.1.8-5\_amd64.deb linux-image-7.1.8-dirty\_7.1.8-5\_amd64.deb
+# Instalacja wygenerowanych pakietów (dla przykładu wersja 7.1.8)  
+sudo dpkg -i linux-headers-7.1.8-dirty_7.1.8-5_amd64.deb linux-image-7.1.8-dirty_7.1.8-5_amd64.deb
 
-\# Odświeżenie menedżera rozruchu GRUB  
+# Odświeżenie menedżera rozruchu GRUB  
 sudo update-grub
 
-\# Zrestartuj komputer  
+# Zrestartuj komputer  
 sudo reboot  
-\`\`\`
+```
 
 ### **🔍 Weryfikacja działania po uruchomieniu**
 
 Po ponownym uruchomieniu sprawdzisz poprawność nowo załadowanego jądra komendą:
 
- \`\`\`bash
+ ```bash
 
-uname \-r
+uname -r
 
-\`\`\`  
-\# Oczekiwany wynik: 7.1.8-dirty (lub odpowiednio wybrana wersja)  
+```  
+# Oczekiwany wynik: 7.1.8-dirty (lub odpowiednio wybrana wersja)  
 
 
 [image1]: <data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJkAAAAhCAYAAADKxQmiAAAH5UlEQVR4Xu1aa6hUVRSe6froTVzv+86co/SkyB5GFEWFWJIYQSg9flQoFZFlZPaAJCKiByVZFv0opIdYPsAye5llhkZYGERoSiXSAzIyE5OuSH3rnLVn1lmzZ84+M+fMHWU+WJx71vfttdd+nL33OXNzuQyR144UUIqZRfDUIJJLNc9UgzWIVsqljWFAewJkg+Hu12bW38y6Dgs0srMkLtBGVnAfCndlNkip/nytQDWoNjJFpOc7CoXCZTYbGBg4zYg0J62rq+u4crhybHCdWlvDzizHsCP9+aIipl9BNjEZ1G/Fyn4MbHBw8CzS+L5/oeaM9fb29uiYmcLzvKVI6D+2V+AaqTVIbDx0f5CmWCxO7uzsPF5rJKDbaGJC/yiVocnU09PTSzz+vpI4D9bX19ety2c6QjHAA3Yq2vo18tuP6yrY477v/Y37IbTjdq0nQHNb0J5QPw22HrYP+hlaS0iqt2AkjQliLOZ+3oz78zF5jpGisWPHngBuohkL1PEEdCdJTVOAyj8VSVykeQIS6zQazWn09/f7HOsgrnM0z52zhzW/Rsjhm1slIKfvkNsW87RTSvDdKProPlWE+pA4ekBNC0ZB9wH7p0gtIam+GlDmLs5pueYkRO5Xaa4pQOVDeFIpgT9x26F5AjTXmEQ1p4E4d7J2ruYI4H9gfg/+nqD55qD6bA5y84IV+Hnjo2OBGKh/pJ5WYupDvSKj/Hms3yn9Ui+zCPU0Dn5EXwueX5pkSzUnIXIftklmEnhXcwbgFxqd5jSgWY1Yn2k/wQwW+AOwSZp3RvU5Uj84puiPg8JN/t9sfQDdI7CvpM8A2t1lfRjJXV8Fou1eeSV7s+ytRKlNfnSSZdGNVohOvVhzBGxvg0YD26x5nSiexJUWfwd1BNdzf5Ryga6lOqJKSzmLSwLtPVm++BBwmD5b9NP2EpHPjWbfIltYcOuIF66SXvhKsOhrwkwy2JKS05KIyD2jlcxUqisP70dwAvtzlgM/Acv4zSLJBZqPRT7ojNdMDE0fCpD54+/pwn8G+1+QegP43yO+u7v7WLpPqo+DdZJZIHKPTDL4xsG3ppbhARsjyyQGvZFw5Zv0a655RQa3zCSJCXetjhEHlHsmKO8F9byj+WbB/ozFg9/QzCBFVmGf39zk+U0C+lXMD9B9Un0czCSjyaDHT5rIf6osD+5S9r+E6yxcp0k9bG3OvavsQJA5ImCsocP7dAwrRFqmLBrwOcofWWYSocPnN9J6DHW/oQPGAWVuQdmtuB7ww08E4y2aqRz/Wc0R6KEi3my/SfVxMJPM1Ty1ktGkIr/05XhLh/2EPLoU54jyBMijkl2wvbkqWyVBJGld4qsB+ik0QLBf6LOG5OgFAP7Tpc+Gxh6h9IBcbxL9MN/4fV6ZwD8n9Qbwv008VqYT6T6R3qHxYpLFb5fhTqK3yznwbRD3MznePKmrC5Q/gk/gBn+oeQmuNNFWybGDlce2AtBHTa/KG9bwIH5EffGB2fjo6zr7XpRaA5/PWObjdVJ9NZhsE02ycKwjkwzjcAnsOtaM83nMci4d4gIEv4crf0hzEoEGT4HrTxHoyFPQmF0ce0jzBPAfwR7W/lYG8l1gBsv4CuU375el1gD+tY3oJWyj3ugkE8iD/4Q1tLNZUJlByVP5RwgEW0lB6fAXZcqgMxgn+I3mqgHaraZRsBss/DnMnau5WiC9PtDarWjxFQZ1vGpAPUvQN7Px5yjln0U/g1Hu5jdbOmPSPfRvSa0B/F8Sb+6lvnLIKvVxcJ1kJm9PHfwN4H+Q49CCMpN85ptmwbITiROX8FaCPl38xQ0arUkD2iK54oWas4F+OzPJVlupqIPB79D+GFC+5YO/V5rETuY5Hvz9cMswZW6VHO4fMFxOTEDcfwHuYyEtwfe9HTTAUV8tvb+D4zvBTLJqk9xAtMm6knnhy00kjvnFAtYvtc6QM7fsrZyV4L8njcNbJb1EvMoxF2uSQG8q0DxJGjTgCs0bVGbRPOCpPYrbsFF9HzoCvi2VfRYcD8aQD9cLpB9tvJ78aPM26U+qrwUzyWArNCdh8rZNMviWw/bRB2fhpvHcAPtZ+NxASx8qm+uLLc3jbyM5Hl/4JqLBM3B9mvm9sNmwy+k/FKIRQ0A3T8R7iu+NPeaHZ41/WfN7TrzN1jep6isVB4rKbXgdnV4wfvNwsK0rlwjBZWh1Cn77pRUd99vJXygdR8o5u+kZlqZCO8kPv2ut4Vjb+Iw9Rf6rD3xXe2JB8Tz/TRpbc74GdzeXXySPF7hfzv7Iy5kllQqMQKF9pkJlu81XZgsnzfoZw+et19Gctt4AeWqWS9NCuCurA4Mw2Q9X8CHf89bjOp/yRt99i+sdtNrpMuCm++EP/jTo83DdBNtJsbSWQHovgV5D9ae291kTbL02E2+UP2pO2epyrbJ30+jpBDECaQK9M7KIGcAtMP9eeS8Gfxmv9DXB/11BK/eKYrEwA6v+0VojEdUXY/WtC7f+bCNjtIchRbQ7s7mI9HcKnd9wiLoDZLYftipi2hpD21BHkcZQq8JaXOYoVZ5SFsGh3RVJtGkgrK/ZtQYYlkpzlfXK+2p/Z4oaFdWgnNFYjGjpyliVnkRosHhqaJU8Dle0+/dwhPOoOgvdkE89Ymuj5Rsbl2Ac39JopeQtuVhc6SHT4Ic56u27estZkGKoNloZh+ZAH5pZZ424Xvkf7a5FO5RbH/AAAAAASUVORK5CYII=>
