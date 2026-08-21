@@ -57,8 +57,8 @@ Repozytorium Git z poprawkami powinno znajdować się w katalogu Poprawka, zloka
 
 WłasneJądroLinuksa/  
 ├── Poprawka/  
-│   ├── build\_kernel.sh          # Skrypt automatyzujący kompilację  
-│   └── custom\_amdgpu\_fixes.patch # Łata C dla sterownika amdgpu  
+│   ├── build_kernel.sh          # Skrypt automatyzujący kompilację  
+│   └── custom_amdgpu_fixes.patch # Łata C dla sterownika amdgpu  
 └── linux-custom/                 # Oficjalne źródła Linux Kernel (Git)  
 ```
 
@@ -123,7 +123,7 @@ Zapisz poniższy kod jako Poprawka/custom_amdgpu_fixes.patch:
 
 ### **Zawartość pliku build_kernel.sh**
 
-Zapisz poniższy skrypt w pliku Poprawka/build_kernel.sh:
+Zapisz poniższy skrypt w pliku Poprawka/build_kernel.sh (UWAGA - należy podmienić SRC_DIR!):
 
  ```bash
 #!/bin/bash
