@@ -1,6 +1,6 @@
 #!/bin/bash
 
-BUILD_DIR="/media/aitwarcl/dc0165d8-498a-4c1c-9603-929ea062afc62/WłasneJądroLinuksa"
+BUILD_DIR="/mnt/Dane/WłasneJądroLinuksa"
 CURRENT_KERNEL=$(uname -r)
 
 cd "$BUILD_DIR" || exit 1
