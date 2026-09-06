@@ -1,32 +1,21 @@
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c
-@@ -100,2 +100,2 @@
--uint amdgpu_pp_feature_mask = 0xfff7bfff;
--int amdgpu_mes;
-+uint amdgpu_pp_feature_mask = 0xffffffff;
-+int amdgpu_mes = 1;
-@@ -3000,6 +3000,12 @@ static void amdgpu_pci_shutdown(struct pci_dev *pdev)
+@@ -2564,12 +2564,18 @@
+ static void
+ amdgpu_pci_shutdown(struct pci_dev *pdev)
+ {
+ 	struct drm_device *dev = pci_get_drvdata(pdev);
+ 	struct amdgpu_device *adev = drm_to_adev(dev);
+ 
  	if (amdgpu_ras_intr_triggered())
  		return;
-
-+	/* Jeśli system po prostu wyłącza zasilanie, pomijamy pełny suspend GPU,
-+	 * który zawiesza magistralę PCIe na platformach AM5 */
+ 
++	/* AM5: pelny teardown GPU przy POWER_OFF zacina PCIe */
 +	if (system_state == SYSTEM_POWER_OFF) {
 +		pci_clear_master(pdev);
 +		return;
 +	}
-
++
  	/* device maybe not resumed here, return immediately in this case */
  	if (adev->in_s4 && adev->in_suspend)
---- a/drivers/gpu/drm/amd/amdgpu/amdgpu_amdkfd_gfx_v11.c
-+++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_amdkfd_gfx_v11.c
-@@ -280,7 +280,8 @@ static int hqd_destroy_v11(struct amdgpu_device *adev,
- 			release_queue(adev);
- 			return -ETIME;
- 		}
--		usleep_range(500, 1000);
-+		cond_resched();
-+		cpu_relax();
- 	}
-
- 	return 0;
+ 		return;

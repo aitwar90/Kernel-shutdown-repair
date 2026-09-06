@@ -2,7 +2,7 @@
 set -e
 
 PATCH_FILE="../Poprawka/custom_amdgpu_fixes.patch"
-SRC_DIR="/media/aitwarcl/dc0165d8-498a-4c1c-9603-929ea062afc6/WłasneJądroLinuksa/linux-custom"
+SRC_DIR="/media/aitwarcl/dc0165d8-498a-4c1c-9603-929ea062afc62/WłasneJądroLinuksa/linux-custom"
 
 cd "$SRC_DIR"
 
@@ -69,7 +69,7 @@ echo "=== 3. Konfiguracja flag (.config) ==="
 ./scripts/config --file .config --disable CONFIG_HZ_500
 ./scripts/config --file .config --disable CONFIG_HZ_250
 ./scripts/config --file .config --enable CONFIG_HZ_300
-./scripts/config --file .config --set-val CONFIG_HZ 300
+./scripts/config --file .config --set-val CONFIG_HZ 500
 
 # MGLRU
 ./scripts/config --file .config --enable CONFIG_LRU_GEN
