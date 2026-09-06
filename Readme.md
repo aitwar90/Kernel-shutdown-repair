@@ -89,36 +89,25 @@ Zapisz poniższy kod jako Poprawka/custom_amdgpu_fixes.patch:
  ```bash
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c
-@@ -100,2 +100,2 @@
--uint amdgpu_pp_feature_mask = 0xfff7bfff;
--int amdgpu_mes;
-+uint amdgpu_pp_feature_mask = 0xffffffff;
-+int amdgpu_mes = 1;
-@@ -3000,6 +3000,12 @@ static void amdgpu_pci_shutdown(struct pci_dev *pdev)
+@@ -2564,12 +2564,18 @@
+ static void
+ amdgpu_pci_shutdown(struct pci_dev *pdev)
+ {
+ 	struct drm_device *dev = pci_get_drvdata(pdev);
+ 	struct amdgpu_device *adev = drm_to_adev(dev);
+ 
  	if (amdgpu_ras_intr_triggered())
  		return;
-
-+	/* Jeśli system po prostu wyłącza zasilanie, pomijamy pełny suspend GPU,
-+	 * który zawiesza magistralę PCIe na platformach AM5 */
+ 
++	/* AM5: pelny teardown GPU przy POWER_OFF zacina PCIe */
 +	if (system_state == SYSTEM_POWER_OFF) {
 +		pci_clear_master(pdev);
 +		return;
 +	}
-
++
  	/* device maybe not resumed here, return immediately in this case */
  	if (adev->in_s4 && adev->in_suspend)
---- a/drivers/gpu/drm/amd/amdgpu/amdgpu_amdkfd_gfx_v11.c
-+++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_amdkfd_gfx_v11.c
-@@ -280,7 +280,8 @@ static int hqd_destroy_v11(struct amdgpu_device *adev,
- 			release_queue(adev);
- 			return -ETIME;
- 		}
--		usleep_range(500, 1000);
-+		cond_resched();
-+		cpu_relax();
- 	}
-
- 	return 0;
+ 		return;
 ```
 
 ### **Zawartość pliku build_kernel.sh**
@@ -130,7 +119,7 @@ Zapisz poniższy skrypt w pliku Poprawka/build_kernel.sh (UWAGA - należy podmie
 set -e
 
 PATCH_FILE="../Poprawka/custom_amdgpu_fixes.patch"
-SRC_DIR="/media/aitwarcl/dc0165d8-498a-4c1c-9603-929ea062afc6/WłasneJądroLinuksa/linux-custom"
+SRC_DIR="/media/aitwarcl/dc0165d8-498a-4c1c-9603-929ea062afc62/WłasneJądroLinuksa/linux-custom"
 
 cd "$SRC_DIR"
 
@@ -197,7 +186,7 @@ echo "=== 3. Konfiguracja flag (.config) ==="
 ./scripts/config --file .config --disable CONFIG_HZ_500
 ./scripts/config --file .config --disable CONFIG_HZ_250
 ./scripts/config --file .config --enable CONFIG_HZ_300
-./scripts/config --file .config --set-val CONFIG_HZ 300
+./scripts/config --file .config --set-val CONFIG_HZ 500
 
 # MGLRU
 ./scripts/config --file .config --enable CONFIG_LRU_GEN
@@ -215,6 +204,7 @@ echo "=== 4. Start kompilacji (bez paczki -dbg) ==="
 INSTALL_MOD_STRIP=1 make -j$(nproc) bindeb-pkg LOCALVERSION=-dirty DEBUG_INFO=n
 
 echo "=== SUKCES! Pakiety dla $TAG_VER gotowe w katalogu nadrzędnym ==="
+
 ```
 
 ## **7. Procedura Wykonania i Kompilacja**
